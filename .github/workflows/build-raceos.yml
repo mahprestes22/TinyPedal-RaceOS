@@ -23,8 +23,11 @@ on:
         default: false
         required: false
         type: boolean
+  push:
+    tags:
+      - "v*-raceos.*"
 
-run-name: ${{ inputs.build_name || 'Build RaceOS' }}
+run-name: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_name) || format('Build RaceOS ({0})', github.ref_name) }}
 
 permissions:
   contents: write
@@ -83,15 +86,17 @@ jobs:
 
       - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v3
-        if: ${{ !inputs.test_build }}
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.test_build }}
         with:
-          draft: ${{ inputs.draft_release }}
-          prerelease: ${{ inputs.prerelease }}
+          draft: ${{ github.event_name != 'workflow_dispatch' || inputs.draft_release }}
+          prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease }}
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: v${{ steps.get_ver.outputs.app_ver }}
           name: TinyPedal-RaceOS v${{ steps.get_ver.outputs.app_ver }}
           body: |
             ## TinyPedal-RaceOS v${{ steps.get_ver.outputs.app_ver }}
+
+            Baseado no TinyPedal oficial `v2.54.0` (sem integração/requisições externas).
 
             ### Hash sum
             ---
