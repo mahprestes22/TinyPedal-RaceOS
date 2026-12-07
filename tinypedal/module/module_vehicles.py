@@ -352,7 +352,7 @@ def update_priority_low(
             class_best = [DATA.MAX_SECONDS, DATA.MAX_SECONDS, DATA.MAX_SECONDS]
             class_sector_best[data.vehicleClass] = class_best
         data.sectorHistory.update(
-            api.read.timing.sector_index(index),
+            api.read.lap.sector_index(index),
             api.read.timing.last_sector(index),
             in_pit,
             class_best,
